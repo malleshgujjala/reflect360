@@ -1,0 +1,60 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  timeBlocks    TimeBlock[]
+  reflections   Reflection[]
+  rappScores    RappScore[]
+}
+
+model TimeBlock {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  date      String   // YYYY-MM-DD
+  startTime Int      // minutes from midnight (0-1439)
+  endTime   Int
+  category  String
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Reflection {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  date      String
+  mood      Int      // 1-10
+  note      String?
+  wins      String?
+  lessons   String?
+  createdAt DateTime @default(now())
+}
+
+model RappScore {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  date            String
+  relaxed         Float    @default(0)
+  activeLife      Float    @default(0)
+  positiveThinking Float   @default(0)
+  protection      Float    @default(0)
+  total           Float    @default(0)
+  notes           String?
+  createdAt       DateTime @default(now())
+  @@unique([userId, date])
+}
